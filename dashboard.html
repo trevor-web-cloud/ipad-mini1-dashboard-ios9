@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>儀表板</title>
+<style>
+  * { margin:0; padding:0; -webkit-box-sizing:border-box; box-sizing:border-box; }
+  html, body { height:100%; }
+  #bg { position:fixed; top:0; left:0; right:0; bottom:0; background-size:cover; background-position:center; opacity:0; -webkit-transition:opacity 2s; transition:opacity 2s; z-index:0; }
+  #shade { position:fixed; top:0; left:0; right:0; bottom:0; opacity:0; -webkit-transition:opacity 1s; transition:opacity 1s; background:rgba(14,17,22,0.70); z-index:0; }
+  #wrap { position:relative; z-index:1; text-shadow:0 1px 4px rgba(0,0,0,0.85); -webkit-transition:opacity 0.6s; transition:opacity 0.6s; }
+  body { background:#0e1116; color:#e8ecf1; font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; padding:12px 16px; overflow:hidden; -webkit-text-size-adjust:none; }
+  #header { position:relative; overflow:hidden; border-bottom:2px solid #2a313c; padding-bottom:8px; }
+  #clockwrap { float:left; white-space:nowrap; }
+  #clock { position:absolute; left:50%; top:14px; width:260px; margin-left:-130px; text-align:center; }
+  #clock { display:inline-block; font-size:64px; font-weight:200; line-height:1; letter-spacing:2px; vertical-align:middle; }
+  #date { display:inline-block; font-size:40px; color:#e8ecf1; line-height:1.2; margin-right:18px; vertical-align:middle; }
+  #weatherwrap { float:right; text-align:right; }
+  #temp { display:inline-block; font-size:48px; font-weight:200; line-height:1; vertical-align:middle; }
+  #wdesc { display:inline-block; font-size:26px; color:#cfe0f2; margin-left:12px; vertical-align:middle; }
+  #whilo { font-size:27px; color:#9fb0c3; margin-top:4px; }
+  .cardrow { overflow:hidden; margin-top:12px; height:278px; }
+  .cardrow.top { margin-top:12px; height:212px; }
+  .cardrow.bottom { height:340px; }
+  .card { float:left; width:49%; height:100%; background:rgba(26,31,39,0.85); border:1px solid #2a313c; border-radius:14px; padding:16px 20px; overflow:hidden; }
+  .card.right { margin-left:2%; }
+  .card.server { padding:14px 20px; }
+  .card.server h2 { font-size:20px; margin-bottom:8px; }
+  .card.server .row { padding:2px 0; }
+  .card.server .label { font-size:14px; }
+  .card.server .value { font-size:16px; }
+  .stockcol { float:left; width:49%; }
+  .stockcol.right { margin-left:2%; }
+  #wdetail .row { float:none; width:100%; border-bottom:none; }
+  #commute .row { float:left; width:49%; border-bottom:none; }
+  #wdetail .row + .row, #commute .row + .row { margin-left:2%; }
+  .hostcol { float:left; width:49%; }
+  .hostcol.right { margin-left:2%; }
+  .hostblock { padding:10px 0 12px 0; border-bottom:1px solid rgba(255,255,255,0.18); font-size:17px; line-height:1.65; }
+  .hostblock.last { border-bottom:none; padding-bottom:2px; }
+  .srv { width:100%; border-collapse:collapse; font-size:25px; }
+  .srv th, .srv td { padding:10px 4px; border-bottom:1px solid rgba(255,255,255,0.14); text-align:left; }
+  .srv th { color:#c9d4e2; font-weight:600; }
+  .srv td.lab { color:#9fb0c3; width:82px; font-size:22px; white-space:nowrap; }
+  .bar { display:inline-block; width:66px; height:12px; background:#2a313c; border-radius:5px; vertical-align:middle; margin-right:6px; }
+  .bar i { display:block; height:12px; border-radius:5px; background:#4da3ff; }
+  .card h2 { font-size:21px; color:#4da3ff; font-weight:600; margin-bottom:14px; }
+  .row { overflow:hidden; padding:4px 0; border-bottom:1px solid #242b36; }
+  .row.last { border-bottom:none; }
+  .label { float:left; font-size:19px; color:#c9d4e2; }
+  .value { float:right; font-size:24px; font-weight:600; }
+  .big { font-size:54px; font-weight:200; line-height:1.15; }
+  .sub { font-size:18px; color:#9fb0c3; margin-top:3px; }
+  .up { color:#ff5a5a; }
+  .down { color:#2ecc71; }
+  .flat { color:#e8ecf1; }
+  #note { display:none; margin-top:8px; background:#3a2f14; border:1px solid #8a6d1f; color:#ffd76a; border-radius:10px; padding:6px 14px; font-size:16px; }
+  #footer { margin-top:10px; font-size:15px; color:#6b7a8d; overflow:hidden; }
+  #updated { float:left; }
+  #hint { float:right; }
+  @media (max-width:800px) {
+    body { overflow:auto; }
+    .card { float:none; width:100%; height:auto; margin:0 0 12px 0; }
+    .cardrow { height:auto; }
+    .card.right { margin-left:0; }
+    .stockcol { float:none; width:100%; }
+    .stockcol.right { margin-left:0; }
+    #wdetail .row, #commute .row { float:none; width:100%; }
+    #wdetail .row + .row, #commute .row + .row { margin-left:0; }
+    .hostcol { float:none; width:100%; }
+    .hostcol.right { margin-left:0; margin-top:10px; }
+    #clock { font-size:52px; }
+    #temp { font-size:44px; }
+  }
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="shade"></div>
+<div id="wrap">
+<div id="header">
+  <div id="clockwrap">
+    <div id="date">----</div>
+    <div id="clock">--:--:--</div>
+  </div>
+  <div id="weatherwrap">
+    <div id="temp">--°</div>
+    <div id="wdesc">天氣</div>
+    <div id="whilo"></div>
+  </div>
+</div>
+
+<div class="cardrow top">
+  <div class="card">
+    <h2>股市（收盤）</h2>
+    <div id="stocks"><div class="sub">等待資料…</div></div>
+  </div>
+  <div class="card right">
+    <h2>天氣詳情</h2>
+    <div id="wdetail"><div class="sub">等待資料…</div></div>
+  </div>
+</div>
+
+<div class="cardrow bottom">
+  <div class="card">
+    <h2>通勤路線</h2>
+    <div id="commute"><div class="sub">等待資料…</div></div>
+  </div>
+  <div class="card right server">
+    <h2>主副機運行狀況</h2>
+    <div id="hosts"><div class="sub">等待資料…</div></div>
+  </div>
+</div>
+
+<div id="note"></div>
+
+<div id="footer">
+  <div id="updated">資料更新：--</div>
+  <div id="hint">點畫面切換 · 儀表板 20 秒／照片 12 秒輪流</div>
+</div>
+
+<script>
+var DASH_VERSION = '1.0.0';
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+function tick() {
+  var d = new Date();
+  var wk = ['日','一','二','三','四','五','六'];
+  document.getElementById('clock').innerHTML =
+    pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  document.getElementById('date').innerHTML =
+    d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + '<br>週' + wk[d.getDay()];
+}
+
+function wmoText(code) {
+  var map = {
+    0:'晴天', 1:'晴時多雲', 2:'多雲', 3:'陰天', 45:'霧', 48:'霧凇',
+    51:'毛毛雨', 53:'毛毛雨', 55:'毛毛雨', 56:'凍毛毛雨', 57:'凍毛毛雨',
+    61:'小雨', 63:'雨', 65:'大雨', 66:'凍雨', 67:'凍雨',
+    71:'小雪', 73:'雪', 75:'大雪', 77:'雪粒',
+    80:'陣雨', 81:'陣雨', 82:'強陣雨', 85:'陣雪', 86:'陣雪',
+    95:'雷雨', 96:'雷雨夾雹', 99:'雷雨夾雹'
+  };
+  return map[code] || ('天氣代碼 ' + code);
+}
+
+function rowHtml(label, value, cls, last) {
+  return '<div class="row' + (last ? ' last' : '') + '">' +
+    '<span class="label">' + label + '</span>' +
+    '<span class="value ' + (cls || '') + '">' + value + '</span></div>';
+}
+
+function fmtUptime(h) {
+  if (h >= 24) { return Math.floor(h / 24) + '天' + (h % 24) + '時'; }
+  return h + '時';
+}
+
+function bar(pct) {
+  var p = Math.max(0, Math.min(100, pct || 0));
+  var color = p >= 85 ? '#ff5252' : (p >= 65 ? '#ffb84d' : '#4da3ff');
+  return '<span class="bar"><i style="width:' + p + '%;background:' + color + '"></i></span>' + p + '%';
+}
+function dot(on) { return '<span style="color:' + (on ? '#3ddc84' : '#ff5252') + '">\u25cf</span> '; }
+function hostsTable(hosts, mc) {
+  var a = hosts.main, b = hosts.sub;
+  function cpu(s) { return s && s.online ? bar(s.cpu) : '--'; }
+  function ram(s) { return s && s.online ? bar(Math.round(s.mem_used / s.mem_total * 100)) : '--'; }
+  function disk(s) { return s && s.online ? bar(s.disk_pct) : '--'; }
+  function up(s) { return s && s.online ? fmtUptime(s.uptime_h) : '--'; }
+  function mcCell(m) {
+    if (!m || !m.online) { return '<span style="color:#888">\u25cf</span> --'; }
+    return dot(true) + m.players + ' 人' + (m.version ? ' ' + m.version.replace('Paper ', '') : '');
+  }
+  var html = '<table class="srv">';
+  html += '<tr><th></th><th>' + dot(a && a.online) + '主機</th><th>' + dot(b && b.online) + '副機</th></tr>';
+  html += '<tr><td class="lab">CPU</td><td>' + cpu(a) + '</td><td>' + cpu(b) + '</td></tr>';
+  html += '<tr><td class="lab">記憶體</td><td>' + ram(a) + '</td><td>' + ram(b) + '</td></tr>';
+  html += '<tr><td class="lab">磁碟</td><td>' + disk(a) + '</td><td>' + disk(b) + '</td></tr>';
+  html += '<tr><td class="lab">開機</td><td>' + up(a) + '</td><td>' + up(b) + '</td></tr>';
+  html += '<tr><td class="lab">MC</td><td>' + mcCell(mc.main) + '</td><td>' + mcCell(mc.sub) + '</td></tr>';
+  html += '</table>';
+  return html;
+}
+
+function cityBlock(name, w, last) {
+  var html = '<div class="row' + (last ? ' last' : '') + '" style="padding:8px 0;">';
+  html += '<span class="label" style="font-size:28px;">' + name + ' ' + wmoText(w.code) + '</span>';
+  html += '<span class="value" style="font-size:64px;font-weight:200;">' + w.temp.toFixed(1) + '°</span>';
+  html += '<div class="sub" style="clear:both;padding-top:8px;font-size:32px;line-height:1.6;">' +
+    Math.round(w.hi) + '/' + Math.round(w.lo) + '° 雨' +
+    (w.rain == null ? '--' : w.rain + '%') + ' 濕' +
+    (w.humidity == null ? '--' : w.humidity + '%') + ' 風' +
+    (w.wind == null ? '--' : Math.round(w.wind)) + '</div>';
+  html += '</div>';
+  return html;
+}
+
+function commuteBlock(title, c, last) {
+  if (!c) { return ''; }
+  var html = '<div class="row' + (last ? ' last' : '') + '" style="padding:8px 0;">';
+  html += '<span class="label" style="font-size:22px;">' + title + ' ' + c.date.slice(5).replace('-', '/') + '</span>';
+  html += '<span class="value" style="font-size:40px;">' + c.route.replace('國道', '國') + ' ' + c.minutes + ' 分</span>';
+  html += '<div class="sub" style="clear:both;padding-top:8px;font-size:24px;line-height:1.5;">' +
+    c.other_route.replace('國道', '國') + ' ' +
+    (c.other_minutes == null ? '--' : c.other_minutes) + ' 分' +
+    (c.eta ? ' · 預估 ' + c.eta + ' 抵達' : '') + '</div>';
+  html += '</div>';
+  return html;
+}
+
+function render(data) {
+  updatePhotos(data.photos || []);
+  var i, html;
+
+  if (data.weather) {
+    var w = data.weather;
+    document.getElementById('temp').innerHTML = Math.round(w.temp) + '°';
+    document.getElementById('wdesc').innerHTML = (data.weather_label || '') + ' ' + wmoText(w.code);
+    document.getElementById('whilo').innerHTML =
+      '最高 ' + Math.round(w.hi) + '° ／ 最低 ' + Math.round(w.lo) + '°';
+    html = data.weather_detail ? cityBlock(data.weather_detail_label || '', data.weather_detail, true) : '';
+    document.getElementById('wdetail').innerHTML = html;
+  }
+
+  if (data.stocks && data.stocks.length) {
+    html = '';
+    for (i = 0; i < data.stocks.length; i++) {
+      var s = data.stocks[i];
+      var cls = s.change > 0 ? 'up' : (s.change < 0 ? 'down' : 'flat');
+      var sign = s.change > 0 ? '+' : '';
+      html += '<div class="stockcol' + (i % 2 ? ' right' : '') + '">';
+      html += '<div class="sub">' + s.code + ' ' + s.name + '</div>';
+      html += '<div class="big ' + cls + '">' + s.close + '</div>';
+      html += '<div class="sub ' + cls + '">' + sign + s.change + '</div>';
+      html += '</div>';
+    }
+    if (data.stockDate) {
+      html += '<div class="sub" style="clear:both;padding-top:6px;">資料日 ' + data.stockDate + '</div>';
+    }
+    document.getElementById('stocks').innerHTML = html;
+  }
+
+  if (data.commute) {
+    document.getElementById('commute').innerHTML =
+      commuteBlock('去程', data.commute.outbound, !data.commute['return']) +
+      commuteBlock('回程', data.commute['return'], true);
+  }
+  var noteEl = document.getElementById('note');
+  if (data.hosts) {
+    var mc = data.minecraft || {};
+    document.getElementById('hosts').innerHTML = hostsTable(data.hosts, mc);
+  }
+  if (data.note) {
+    noteEl.innerHTML = data.note;
+    noteEl.style.display = 'block';
+  } else {
+    noteEl.style.display = 'none';
+  }
+
+  if (data.updated) {
+    document.getElementById('updated').innerHTML = '資料更新：' + data.updated;
+  }
+}
+
+function loadData() {
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'data.json?t=' + (new Date()).getTime(), true);
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState === 4 && (xhr.status === 200 || xhr.status === 0)) {
+      try { render(JSON.parse(xhr.responseText)); } catch (e) {}
+    }
+  };
+  xhr.send(null);
+}
+
+function checkVersion() {
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'dashboard.html?t=' + (new Date()).getTime(), true);
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState === 4 && xhr.status === 200) {
+      var m = xhr.responseText.match(/DASH_VERSION = '([^']+)'/);
+      if (m && m[1] !== DASH_VERSION) { location.reload(true); }
+    }
+  };
+  xhr.send(null);
+}
+
+tick();
+setInterval(tick, 1000);
+loadData();
+setInterval(function () { loadData(); checkVersion(); }, 60000);
+setTimeout(function () { location.reload(); }, 30 * 60 * 1000);
+var photos = [], photoIdx = 0, shownInCycle = 0;
+var mode = 'dash', cycleTimer = null, cycleStarted = false;
+var DASH_MS = 20000, PHOTO_MS = 12000;
+function applyMode() {
+  var photoMode = (mode === 'photo');
+  document.getElementById('wrap').style.opacity = photoMode ? '0' : '1';
+  document.getElementById('shade').style.opacity = photoMode ? '0' : (photos.length ? '1' : '0');
+}
+function schedule(ms, fn) {
+  if (cycleTimer) { clearTimeout(cycleTimer); }
+  cycleTimer = setTimeout(fn, ms);
+}
+function showDashboard() {
+  mode = 'dash'; shownInCycle = 0; applyMode();
+  if (photos.length) { schedule(DASH_MS, showNextPhoto); }
+}
+function showNextPhoto() {
+  if (!photos.length) { showDashboard(); return; }
+  if (photoIdx >= photos.length) { photoIdx = 0; }
+  var src = photos[photoIdx];
+  var img = new Image();
+  img.onload = function () {
+    var bg = document.getElementById('bg');
+    var kb = [
+      ['scale(1.02) translate(1.5%, 1%)', 'scale(1.10) translate(-1.5%, -1%)'],
+      ['scale(1.10) translate(-1.5%, 1%)', 'scale(1.02) translate(1.5%, -1%)'],
+      ['scale(1.02) translate(-1.5%, -1%)', 'scale(1.10) translate(1.5%, 1%)'],
+      ['scale(1.10) translate(1.5%, -1%)', 'scale(1.02) translate(-1.5%, 1%)']
+    ][photoIdx % 4];
+    bg.style.webkitTransition = 'none';
+    bg.style.transition = 'none';
+    bg.style.webkitTransform = kb[0];
+    bg.style.transform = kb[0];
+    bg.style.backgroundImage = 'url(' + src + ')';
+    bg.style.opacity = '0';
+    void bg.offsetWidth;
+    bg.style.webkitTransition = 'opacity 2s, -webkit-transform 12s linear';
+    bg.style.transition = 'opacity 2s, transform 12s linear';
+    bg.style.webkitTransform = kb[1];
+    bg.style.transform = kb[1];
+    bg.style.opacity = '1';
+    mode = 'photo'; applyMode();
+    photoIdx = (photoIdx + 1) % photos.length;
+    shownInCycle++;
+    schedule(PHOTO_MS, showDashboard);
+  };
+  img.onerror = function () {
+    photoIdx = (photoIdx + 1) % photos.length;
+    shownInCycle++;
+    showDashboard();
+  };
+  img.src = src;
+}
+function updatePhotos(list) {
+  var changed = list.join('|') !== photos.join('|');
+  if (!changed) { return; }
+  photos = list;
+  if (photoIdx >= photos.length) { photoIdx = 0; }
+  if (!photos.length) {
+    document.getElementById('bg').style.opacity = '0';
+    showDashboard();
+    return;
+  }
+  if (!cycleStarted) {
+    cycleStarted = true;
+    var img = new Image();
+    img.onload = function () {
+      var bg = document.getElementById('bg');
+      bg.style.backgroundImage = 'url(' + photos[0] + ')';
+      bg.style.opacity = '1';
+      applyMode();
+    };
+    img.src = photos[0];
+    showDashboard();
+  } else {
+    applyMode();
+  }
+}
+document.onclick = function () {
+  if (!photos.length) { return; }
+  if (mode === 'dash') { shownInCycle = 0; showNextPhoto(); }
+  else { showDashboard(); }
+};
+</script>
+</div>
+</body>
+</html>

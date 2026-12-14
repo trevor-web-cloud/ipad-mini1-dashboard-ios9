@@ -1,0 +1,9 @@
+{
+  "utc_offset_hours": 8,
+  "weather_home":   { "label": "台北", "lat": 25.033, "lon": 121.565 },
+  "weather_detail": { "label": "台中", "lat": 24.147, "lon": 120.673 },
+  "stock_codes": ["0050", "2330"],
+  "minecraft_hosts": [],
+  "minecraft_local": false,
+  "host_status_url": ""
+}

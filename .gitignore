@@ -1,0 +1,9 @@
+config.json
+data.json
+commute.json
+update.log
+photos/*
+!photos/.gitkeep
+photos-trash/
+*.bak*
+__pycache__/

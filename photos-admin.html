@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iPad 照片管理</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; background:#0e1116; color:#e8ecf1;
+         font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { font-size:22px; margin:4px 0 12px 0; }
+  .bar { background:#1a1f27; border:1px solid #2a313c; border-radius:12px;
+         padding:14px; margin-bottom:14px; }
+  input[type=file] { width:100%; font-size:16px; color:#e8ecf1; }
+  button { font-size:16px; border:0; border-radius:10px; padding:10px 18px;
+           background:#2f7fe0; color:#fff; margin-top:12px; }
+  button:disabled { background:#445; }
+  #status { margin-top:10px; font-size:15px; color:#9fb0c3; white-space:pre-wrap; }
+  #grid { display:flex; flex-wrap:wrap; gap:12px; }
+  .item { width:calc(50% - 6px); background:#1a1f27; border:1px solid #2a313c;
+          border-radius:12px; overflow:hidden; }
+  .item img { width:100%; display:block; }
+  .meta { padding:8px 10px; font-size:13px; color:#9fb0c3; word-break:break-all; }
+  .del { background:#c0392b; width:calc(100% - 20px); margin:0 10px 12px 10px; }
+  @media (min-width:700px) { .item { width:calc(33.333% - 8px); } }
+</style>
+</head>
+<body>
+<h1>iPad 照片輪播管理</h1>
+<div class="bar">
+  <input id="files" type="file" accept="image/*" multiple>
+  <button id="upload">上傳所選照片</button>
+  <div id="status">載入清單中…</div>
+</div>
+<div id="grid"></div>
+<script>
+var statusEl = document.getElementById('status');
+function setStatus(t) { statusEl.textContent = t; }
+function load() {
+  fetch('api/photos').then(function(r){ return r.json(); }).then(function(d){
+    var grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    setStatus('目前共 ' + d.photos.length + ' 張，輪播每 30 秒換一張。刪除會先移入回收資料夾。');
+    d.photos.forEach(function(p){
+      var div = document.createElement('div'); div.className = 'item';
+      var img = document.createElement('img'); img.src = p.url; img.alt = p.name;
+      var meta = document.createElement('div'); meta.className = 'meta';
+      meta.textContent = p.name + '（' + Math.round(p.size/1024) + ' KB）';
+      var btn = document.createElement('button'); btn.className = 'del';
+      btn.textContent = '刪除這張';
+      btn.onclick = function(){
+        if (!confirm('確定刪除這張？會移入回收資料夾，可救回。')) return;
+        btn.disabled = true;
+        fetch('api/photos/delete', {method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({name:p.name})})
+        .then(function(r){ return r.json(); })
+        .then(function(){ load(); })
+        .catch(function(e){ setStatus('刪除失敗：' + e); btn.disabled = false; });
+      };
+      div.appendChild(img); div.appendChild(meta); div.appendChild(btn);
+      grid.appendChild(div);
+    });
+  }).catch(function(e){ setStatus('載入失敗：' + e); });
+}
+document.getElementById('upload').onclick = function(){
+  var input = document.getElementById('files');
+  if (!input.files.length) { setStatus('請先選照片。'); return; }
+  var fd = new FormData();
+  for (var i = 0; i < input.files.length; i++) fd.append('photo', input.files[i]);
+  var btn = this; btn.disabled = true; setStatus('上傳處理中…');
+  fetch('api/photos/upload', {method:'POST', body:fd})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var msg = '已加入 ' + (d.saved ? d.saved.length : 0) + ' 張。';
+      if (d.errors && d.errors.length)
+        msg += '\n失敗：' + d.errors.map(function(e){return e.file+'（'+e.error+'）';}).join('、');
+      input.value = ''; btn.disabled = false; load();
+      setTimeout(function(){ setStatus(msg + '\n' + statusEl.textContent); }, 300);
+    })
+    .catch(function(e){ setStatus('上傳失敗：' + e); btn.disabled = false; });
+};
+load();
+</script>
+</body>
+</html>
