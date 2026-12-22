@@ -10,7 +10,7 @@ cinematic photo carousel.
 
 - 2x2 cards: Taiwan stock closes, weather detail, commute, host status
 - Alternates full-screen: dashboard 20 s, then one photo 12 s with a slow
-  Ken Burns pan/zoom, tap to advance
+  static pan/zoom, tap to advance
 - Pure ES5 front end, no build step, no external dependencies
 - Python 3 server with a photo admin page (upload auto-resizes to 1024x768,
   strips EXIF, delete moves to trash)

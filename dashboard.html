@@ -16,7 +16,7 @@
   #header { position:relative; overflow:hidden; border-bottom:2px solid #2a313c; padding-bottom:8px; }
   #clockwrap { float:left; white-space:nowrap; }
   #clock { position:absolute; left:50%; top:14px; width:260px; margin-left:-130px; text-align:center; }
-  #clock { display:inline-block; font-size:64px; font-weight:200; line-height:1; letter-spacing:2px; vertical-align:middle; }
+  #clock { display:inline-block; font-size:84px; font-weight:200; line-height:1; letter-spacing:2px; vertical-align:middle; }
   #date { display:inline-block; font-size:40px; color:#e8ecf1; line-height:1.2; margin-right:18px; vertical-align:middle; }
   #weatherwrap { float:right; text-align:right; }
   #temp { display:inline-block; font-size:48px; font-weight:200; line-height:1; vertical-align:middle; }
@@ -315,24 +315,16 @@ function showNextPhoto() {
   var img = new Image();
   img.onload = function () {
     var bg = document.getElementById('bg');
-    var kb = [
-      ['scale(1.02) translate(1.5%, 1%)', 'scale(1.10) translate(-1.5%, -1%)'],
-      ['scale(1.10) translate(-1.5%, 1%)', 'scale(1.02) translate(1.5%, -1%)'],
-      ['scale(1.02) translate(-1.5%, -1%)', 'scale(1.10) translate(1.5%, 1%)'],
-      ['scale(1.10) translate(1.5%, -1%)', 'scale(1.02) translate(-1.5%, 1%)']
-    ][photoIdx % 4];
     bg.style.webkitTransition = 'none';
     bg.style.transition = 'none';
-    bg.style.webkitTransform = kb[0];
-    bg.style.transform = kb[0];
+    bg.style.webkitTransform = 'none';
+    bg.style.transform = 'none';
     bg.style.backgroundImage = 'url(' + src + ')';
     bg.style.opacity = '0';
     void bg.offsetWidth;
-    bg.style.webkitTransition = 'opacity 2s, -webkit-transform 12s linear';
-    bg.style.transition = 'opacity 2s, transform 12s linear';
-    bg.style.webkitTransform = kb[1];
-    bg.style.transform = kb[1];
-    bg.style.opacity = '1';
+    bg.style.webkitTransition = 'opacity 2s';
+    bg.style.transition = 'opacity 2s';
+        bg.style.opacity = '1';
     mode = 'photo'; applyMode();
     photoIdx = (photoIdx + 1) % photos.length;
     shownInCycle++;
